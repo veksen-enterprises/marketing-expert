@@ -99,6 +99,7 @@ Ask in plain words; the server's instructions tell the agent which tools, prompt
 | How many leads do we need? Is the market big enough? | `funnel_analysis`, `market_size` |
 | Will a request on our marketplace or alert, or a user on our dating app, find a match in time? | `liquidity_math` |
 | What does this page or site actually show to people, Google and AI crawlers? | `audit_page`, `crawl_site`, `check_sitemap_robots`, `check_ai_crawler_access` |
+| Which searches are we close to winning, which pages get seen but not clicked, and which pages has Google left out? (Reads Search Console data from another MCP server or a CSV export; no Google sign-in here.) | `check_search_console` |
 | Do our site, docs and code agree on prices, data handling and what's shipped? | `scan_source` |
 | Is this copy clear, and does it fit the ad or search limits? | `analyze_copy`, `check_copy_limits`, `build_utm_link` |
 | Do the analytics events we send match our tracking plan, and what breaks if the plan changes? | `check_tracking_events`, `diff_tracking_schema` |
@@ -160,7 +161,7 @@ The audit tools fetch URLs the model chooses, and web pages can contain hidden i
 
 ## Limits
 
-- No live data connectors yet (Google Analytics, Search Console, ad platforms, Stripe): numbers come from you.
+- No live data connectors (Google Analytics, Search Console, ad platforms, Stripe): numbers come from you or from another MCP server you connect. `check_search_console` reads Search Console data fetched that way; it was tested on made-up rows, not on a real property.
 - Evidence qualifiers and moves that bundle two actions still slip past the self-checks.
 - The playbooks outside developer tools haven't been evaluated yet.
 

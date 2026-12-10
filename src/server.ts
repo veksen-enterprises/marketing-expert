@@ -15,6 +15,7 @@ const pageAudit = () => import("./lib/pageAudit.js");
 const crawl = () => import("./lib/crawl.js");
 const aiCrawlers = () => import("./lib/aiCrawlers.js");
 import { checkSitemapXml, checkRobotsTxt } from "./lib/sitemapRobots.js";
+import { checkSearchConsole, rowsFromCsv, type SearchRow } from "./lib/searchConsole.js";
 import { checkEmailDomain } from "./lib/emailDomain.js";
 import { checkEmailHtml } from "./lib/emailHtml.js";
 import { checkTrackingEvents, diffTrackingSchema, PROPERTY_TYPES, CONVENTIONS } from "./lib/tracking.js";
@@ -760,6 +761,51 @@ export function createServer(opts: { updates?: UpdateCheck; hosted?: boolean } =
         ...(a.robotsTxt !== undefined ? { robots: checkRobotsTxt(a.robotsTxt, a.siteUrl) } : {}),
         notChecked: "Nothing was fetched. Child sitemaps, the listed pages, and how the live server answers (status codes, content type, firewall rules) were not checked.",
       };
+    })
+  );
+
+  server.registerTool(
+    "check_search_console",
+    {
+      title: "Read Google Search Console data",
+      description:
+        "Read Search Console data you fetched elsewhere and list what to act on. This tool has no Google access: get the data from a Search Console MCP server if the user has one (e.g. mcp-search-console: get_search_analytics or get_advanced_search_analytics with dimensions \"query,page\", and batch_url_inspection), from the Search Console API, or from a CSV the user exported from the Performance report (Queries.csv or Pages.csv). Pass rows as given: { query?, page?, clicks, impressions, position } (ctr is recomputed), or API rows { keys, clicks, impressions, position } with dimensions. Finds: strikingDistance (queries at average position 8-20 by default, by impressions), lowCtr (CTR at most half the site's own CTR at a similar position, and unlikely by chance), overlappingPages (one query showing several of the site's pages; needs query and page in each row), and indexing (inspected URLs not indexed, grouped by Google's reason, checked against sitemapUrls). Pass totals.clicks (mcp-search-console's coverage.total_clicks, or the Performance report total) to see how much traffic the rows miss: Google hides rare queries.",
+      inputSchema: {
+        rows: z.array(z.object({
+          query: z.string().optional(),
+          page: z.string().optional(),
+          keys: z.array(z.string()).optional().describe("API rows: values in the order of dimensions"),
+          clicks: z.number().min(0),
+          impressions: z.number().min(0),
+          position: z.number().nullable().optional(),
+        })).max(100_000).optional(),
+        dimensions: z.array(z.enum(["query", "page", "country", "device", "date", "searchAppearance"])).optional().describe("Order of keys in API rows"),
+        csv: z.string().max(20_000_000).optional().describe("A Performance report export (Queries.csv or Pages.csv), English column names"),
+        totals: z.object({ clicks: z.number().min(0).optional() }).optional().describe("The property's total clicks for the same dates and filters"),
+        brandTerms: z.array(z.string()).max(50).optional().describe("Words in brand searches (the product's name); kept out of the CTR comparison"),
+        inspections: z.array(z.object({
+          url: z.string(),
+          verdict: z.string().optional().describe("PASS means indexed (mcp-search-console: verdict or index_verdict)"),
+          coverageState: z.string().optional().describe("Google's reason, e.g. \"Crawled - currently not indexed\" (coverage_state)"),
+        })).max(50_000).optional(),
+        sitemapUrls: z.array(z.string()).max(50_000).optional().describe("URLs listed in the sitemap"),
+        strikingRange: z.tuple([z.number().min(1), z.number().min(1)]).optional().describe("Average-position range, default [8, 20]"),
+        minImpressions: z.number().int().min(1).optional().describe("Rows with fewer impressions are left out of the position checks; default 20"),
+      },
+      annotations: readOnly,
+    },
+    safe((a) => {
+      if (!a.rows && a.csv === undefined && !a.inspections && !a.sitemapUrls) throw new Error("provide rows, csv, inspections or sitemapUrls");
+      const dims = a.dimensions ?? [];
+      if (a.rows?.some((r) => r.keys) && !dims.length) throw new Error("rows with keys need dimensions, in the order the keys come in");
+      const rows: SearchRow[] = (a.rows ?? []).map((r) => {
+        const at = (d: string) => { const i = (dims as string[]).indexOf(d); return r.keys && i >= 0 ? r.keys[i] : undefined; };
+        const query = r.query ?? at("query");
+        const page = r.page ?? at("page");
+        return { ...(query !== undefined ? { query } : {}), ...(page !== undefined ? { page } : {}), clicks: r.clicks, impressions: r.impressions, position: r.position };
+      });
+      if (a.csv !== undefined) rows.push(...rowsFromCsv(a.csv));
+      return checkSearchConsole({ ...a, rows: rows.length ? rows : undefined });
     })
   );
 
