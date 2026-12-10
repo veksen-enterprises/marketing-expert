@@ -103,6 +103,9 @@ _In short:_ Read Search Console per query and page, not site-wide, since average
 - **Performance report fields**: clicks; impressions (times your link was shown); CTR (clicks ÷ impressions); average position (the topmost position of your link for each query, averaged across queries; recorded only when the result was actually seen). Filter or group by query, page, country, device, search appearance and date. [first-party]
 - Average position falls when you start appearing for more, lower-ranked queries; it can drop while traffic grows. Read it per query, not site-wide. [first-party; practitioner]
 - Use **page + query** views to find cannibalisation, refresh candidates (high impressions, low CTR) and pages with rising impressions but no clicks (often AI Overview or SERP features above you).
+- **Striking distance**: queries where the site already shows just off the top results. Practitioners improve the page that ranks first (and link to it from stronger pages) before writing a new one; ranges vary from 8-20 to 11-30, and no study gives the outcome. [practitioner; no outcome data]
+- **The rows leave traffic out.** Google hides queries too rare to show (about 47% of clicks across one vendor's sample of sites, more on small ones), returns only the top rows, and data arrives 2-3 days late. Compare rows with the property total for the same dates; never sum query rows as the site's traffic. [first-party; vendor for the share]
+- `check_search_console` reads rows, a CSV export or URL Inspection results that another MCP server or the user provides, and lists striking-distance queries, low CTR against the site's own rows at a similar position, queries with several of the site's pages, and sitemap URLs not indexed.
 - Use the **Page indexing report** for "Crawled – currently not indexed" and "Discovered – currently not indexed" counts, especially for programmatic sets. [first-party] [not re-verified]
 - Compare year on year, annotate core update dates, and join with GA4 conversions (see metrics-and-measurement) to judge pages on revenue.
 
@@ -134,4 +137,4 @@ _In short:_ Common mistakes: script-only links, filters creating endless URLs, c
 
 ## Sources
 
-research/seo-advanced.md §C (Google Search Central: link best practices, crawl budget, faceted navigation Dec 2024, pagination, spam policies, helpful content; Search Console Help; Search Engine Land on content pruning; Google information gain patent; programmatic SEO practitioner teardowns). Google pages were re-read directly on 2026-10-05; see the access caveat there.
+research/seo-advanced.md §C and research/search-console-data.md (Google Search Central: link best practices, crawl budget, faceted navigation Dec 2024, pagination, spam policies, helpful content; Search Console Help; Search Engine Land on content pruning; Google information gain patent; programmatic SEO practitioner teardowns). Google pages were re-read directly on 2026-10-05; see the access caveat there.

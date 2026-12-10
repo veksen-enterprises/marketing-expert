@@ -4,7 +4,7 @@ Review how each public page of this site looks to Google and to AI crawlers, and
 
 ## Rules
 
-- **Measure, don't infer.** Every claim needs evidence: a command and its output, or `file:line`. Anything you couldn't verify (live site, real data, keyword volume, Search Console) is labelled **inferred**.
+- **Measure, don't infer.** Every claim needs evidence: a command and its output, or `file:line`. Anything you couldn't verify (live site, real data, keyword volume, Search Console) is labelled **inferred**. If a Search Console MCP server is connected or I give you a Search Console export, read it with `check_search_console`.
 - **Production build, production server.** Build the app and run it the way production runs it (not the dev server). If pages need data, point it at a stub API or a seeded DB, and say which data each page saw. Note any env vars production sets that you didn't (site URL, API URL, feature flags), because head tags and sitemaps often depend on them.
 - **Look for build-mode flags.** Grep for env flags read at build time (`VITE_*`, `NEXT_PUBLIC_*`, `PUBLIC_*`) that change routes, redirects or headings, and say which mode you built.
 - **Don't load the live site** beyond a handful of requests, and only if I've said it's OK.
